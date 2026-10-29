@@ -1,5 +1,5 @@
 package project.api.networkapi;
 
-public interface LoginRequest {
+public interface OutputData {
     
 }

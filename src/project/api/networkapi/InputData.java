@@ -1,5 +1,6 @@
 package project.api.networkapi;
 
-public interface ProfileChangeRequest {
+public interface InputData {
+
     
 }

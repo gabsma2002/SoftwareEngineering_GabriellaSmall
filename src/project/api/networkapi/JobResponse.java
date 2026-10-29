@@ -1,5 +1,6 @@
 package project.api.networkapi;
 
-public interface ProfileLoadResponse {
+public interface JobResponse {
     
+
 }
