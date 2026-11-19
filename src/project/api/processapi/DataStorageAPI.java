@@ -1,6 +1,7 @@
 package project.api.processapi;
 
 import project.annotations.ProcessAPI;
+
 @ProcessAPI 
 public interface DataStorageAPI {
     //read user input of positive integers
