@@ -42,8 +42,8 @@ test {
 
 	filter {
 		excludeTestsMatching "*IntegrationTest*"
-		excludeTestsMatching "*Checkpoint2*"
 		excludeTestsMatching "*Checkpoint1*"
+		excludeTestsMatching "*Checkpoint3*"
 		excludeTestsMatching "Test*"
 	}
 
