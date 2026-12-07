@@ -1,8 +1,10 @@
 package project.api.networkapi;
 
-public interface SubmitJob {
-    InputData getInput();
-    OutputData getOutput();
-    Delimiter getDelimiter();
+import project.api.processapi.InputConfig;
+import project.api.processapi.OutputConfig;
 
+public interface SubmitJob {
+    InputConfig getInput();
+    OutputConfig getOutput();
+    Delimiter getDelimiter();
 }

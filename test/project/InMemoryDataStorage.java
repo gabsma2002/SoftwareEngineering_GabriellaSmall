@@ -9,14 +9,14 @@ import project.api.processapi.OutputConfig;
 import project.api.processapi.OutputData;
 
 public class InMemoryDataStorage implements DataStorageAPI {
-    
-    @Override 
+
+    @Override
     public InputData readInput(InputConfig input) {
         InMemoryInputConfig inMemoryInput = (InMemoryInputConfig) input;
         List<Integer> numbers = inMemoryInput.getInputs();
 
         return new InputData() {
-            @Override 
+            @Override
             public List<Integer> getNumbers() {
                 return numbers;
             }
@@ -25,10 +25,8 @@ public class InMemoryDataStorage implements DataStorageAPI {
 
     @Override
     public void writeOutput(OutputConfig destination, OutputData data) {
-        InMemoryOutputConfig inMemoryOutput = (InMemoryOutputConfig) destination;
-
-        inMemoryOutput.addOutput(data.toString());
+        if (destination instanceof InMemoryOutputConfig && data != null) {
+            ((InMemoryOutputConfig) destination).getOutputs().addAll(data.getResults());
+        }
     }
-
-    
 }
