@@ -49,8 +49,8 @@ public class ComputeEngineIntegrationTest {
 
         List<String> expectedOutputs = List.of(
             "1: ",
-            "10: 2, 5",
-            "25: 5, 5"
+            "10: 2 5",
+            "25: 5 5"
         );
         Assertions.assertEquals(expectedOutputs, outputConfig.getOutputs());
     }

@@ -39,7 +39,8 @@ public class DataStorageImplementation implements DataStorageAPI {
             if (outputPath.getParent() != null) {
                 Files.createDirectories(outputPath.getParent());
             }
-            Files.write(outputPath, data.getResults());
+            String singleLineOutput = String.join(",", data.getResults());
+            Files.writeString(outputPath, singleLineOutput);
         } catch (IOException e) {
             throw new RuntimeException("Failed to write output file: " + filePath, e);
         }
@@ -50,7 +51,7 @@ public class DataStorageImplementation implements DataStorageAPI {
         try {
             List<String> lines = Files.readAllLines(path);
             for (String line : lines) {
-                String[] tokens = line.split("[,\\s]+");
+                String[] tokens = line.split("[,;\\s]+");
                 for (String token : tokens) {
                     if (!token.isBlank()) {
                         numbers.add(Integer.parseInt(token.trim()));

@@ -46,7 +46,7 @@ public class JobProcessingImplementation implements JobProcessingAPI {
 
                 String factorsJoined = res.getFactors().stream()
                         .map(String::valueOf)
-                        .collect(Collectors.joining(", "));
+                        .collect(Collectors.joining(" "));
                 results.add(num + ": " + factorsJoined);
             }
 
