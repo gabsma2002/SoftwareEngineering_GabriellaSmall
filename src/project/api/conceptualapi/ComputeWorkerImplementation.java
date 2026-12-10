@@ -8,6 +8,10 @@ public class ComputeWorkerImplementation implements ComputeWorkerAPI {
     public ComputeWorkerImplementation() {
     }
 
+
+    // Computes the prime factors for the number inside the given ComputeRequest. If the number is less than or equal to 1, an empty list is returned.
+    // also validates that the request is non-null and > 1.
+    // returns an empty computeresponse for null or non-factorable inputs.
     @Override
     public ComputeResponse computeFactors(ComputeRequest request) {
         if (request == null || request.getNumber() <= 1) {

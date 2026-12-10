@@ -40,11 +40,4 @@ dependencies {
 test {
     useJUnitPlatform()
 
-	filter {
-		excludeTestsMatching "*IntegrationTest*"
-		excludeTestsMatching "*Checkpoint1*"
-		excludeTestsMatching "*Checkpoint3*"
-		excludeTestsMatching "Test*"
-	}
-
 }
