@@ -1,6 +1,5 @@
 package project.api.processapi;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -8,20 +7,34 @@ import java.util.List;
 
 public class DataStorageImplementation implements DataStorageAPI {
 
-    @Override
+    /* reads integers from the input source
+    validates that input is non-null with a non-blank file path
+    catches all checked and runtime exceptions across the process boundary and returns
+    an empty inputdata for invalid inputs */
+   @Override
     public InputData readInput(InputConfig input) {
-        if (!(input instanceof FileInputConfig)) {
+        try {
+            if (!(input instanceof FileInputConfig)) {
+                return () -> List.of();
+            }
+
+            String filePath = ((FileInputConfig) input).getFilePath();
+            if (filePath == null || filePath.isBlank()) {
+                return () -> List.of();
+            }
+
+            List<Integer> parsedNumbers = parseIntegersFromFile(Path.of(filePath));
+            return () -> parsedNumbers;
+        } catch (Exception e) {
             return () -> List.of();
         }
-
-        String filePath = ((FileInputConfig) input).getFilePath();
-        if (filePath == null || filePath.isBlank()) {
-            return () -> List.of();
-        }
-
-        List<Integer> parsedNumbers = parseIntegersFromFile(Path.of(filePath));
-        return () -> parsedNumbers;
     }
+
+
+    /* writes the output data to the specified destination
+    validates that the destination is a FileOutputConfig and that the data is non-null with non-null results
+    catches all checked and runtime exceptions across the process boundary and returns without writing for invalid inputs
+    */
 
     @Override
     public void writeOutput(OutputConfig destination, OutputData data) {
@@ -41,8 +54,8 @@ public class DataStorageImplementation implements DataStorageAPI {
             }
             String singleLineOutput = String.join(",", data.getResults());
             Files.writeString(outputPath, singleLineOutput);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to write output file: " + filePath, e);
+        } catch (Exception e) {
+            // prevent checked ioexception and runtime exceptions from crossing the process boundary
         }
     }
 
@@ -58,8 +71,8 @@ public class DataStorageImplementation implements DataStorageAPI {
                     }
                 }
             }
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to read input file: " + path, e);
+        } catch (Exception e) {
+            return List.of();
         }
         return numbers;
     }

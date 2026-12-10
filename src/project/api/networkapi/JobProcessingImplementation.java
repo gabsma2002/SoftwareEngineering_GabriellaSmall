@@ -22,38 +22,49 @@ public class JobProcessingImplementation implements JobProcessingAPI {
         this.storage = storage;
     }
 
+    /**
+     submits a job for processing, which involves reading input data, computing prime factors, and writing output data.
+     validates that the job, input, and output configurations are non-null
+     catches all checked and runtime exceptions across the process boundary and returns an empty job response for invalid inputs
+     */
     @Override
     public JobResponse submitJob(SubmitJob job) {
-        if (job == null) {
-            return new JobResponse() {};
-        }
-
-        InputConfig inputConfig = job.getInput();
-        OutputConfig outputConfig = job.getOutput();
-
-        if (inputConfig == null || outputConfig == null) {
-            return new JobResponse() {};
-        }
-
-        InputData inputData = storage.readInput(inputConfig);
-
-        if (inputData != null && inputData.getNumbers() != null) {
-            List<String> results = new ArrayList<>();
-
-            for (int num : inputData.getNumbers()) {
-                ComputeRequest req = () -> num;
-                ComputeResponse res = computeWorker.computeFactors(req);
-
-                String factorsJoined = res.getFactors().stream()
-                        .map(String::valueOf)
-                        .collect(Collectors.joining(" "));
-                results.add(num + ": " + factorsJoined);
+        try {
+            if (job == null) {
+                return new JobResponse() {};
             }
 
-            OutputData outputData = () -> results;
-            storage.writeOutput(outputConfig, outputData);
-        }
+            InputConfig inputConfig = job.getInput();
+            OutputConfig outputConfig = job.getOutput();
 
-        return new JobResponse() {};
+            if (inputConfig == null || outputConfig == null) {
+                return new JobResponse() {};
+            }
+
+            InputData inputData = storage.readInput(inputConfig);
+
+            if (inputData != null && inputData.getNumbers() != null && !inputData.getNumbers().isEmpty()) {
+                List<String> results = new ArrayList<>();
+
+                for (int num : inputData.getNumbers()) {
+                    ComputeRequest req = () -> num;
+                    ComputeResponse res = computeWorker.computeFactors(req);
+
+                    if (res != null && res.getFactors() != null) {
+                        String factorsJoined = res.getFactors().stream()
+                                .map(String::valueOf)
+                                .collect(Collectors.joining(" "));
+                        results.add(num + ": " + factorsJoined);
+                    }
+                }
+
+                OutputData outputData = () -> results;
+                storage.writeOutput(outputConfig, outputData);
+            }
+
+            return new JobResponse() {};
+        } catch (Exception e) {
+            return new JobResponse() {};
+        }
     }
 }
