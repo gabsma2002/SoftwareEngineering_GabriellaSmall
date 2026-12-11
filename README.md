@@ -8,6 +8,8 @@ Output = 2, 2, 3, 7 (2 * 2 * 3 * 7)
 ## Systems Design Diagram
 ![System Design Diagram](designimage.png)
 
-
-
+## Multi-Threading Configuration
+* **Network API Implementation:** `MultiThreadedJobProcessingImplementation`
+* **Thread Pool Upper Bound (`MAX_THREADS`):** `4` concurrent worker threads (`Executors.newFixedThreadPool(MAX_THREADS)`)
+* **Rationale:** Capping the fixed thread pool at 4 threads balances CPU utilization for prime factorization tasks on standard multi-core systems while preventing thread-contention overhead when multiple users submit concurrent jobs. Output ordering is preserved by collecting `Future<String>` results in input order before writing to storage.
 
