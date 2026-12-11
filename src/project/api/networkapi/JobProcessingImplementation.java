@@ -2,64 +2,42 @@ package project.api.networkapi;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
-import project.api.conceptualapi.ComputeRequest;
-import project.api.conceptualapi.ComputeResponse;
 import project.api.conceptualapi.ComputeWorkerAPI;
 import project.api.processapi.DataStorageAPI;
-import project.api.processapi.InputConfig;
 import project.api.processapi.InputData;
-import project.api.processapi.OutputConfig;
-import project.api.processapi.OutputData;
 
-public class JobProcessingImplementation implements JobProcessingAPI {
-    private final ComputeWorkerAPI computeWorker;
-    private final DataStorageAPI storage;
+public class JobProcessingImplementation extends AbstractJobProcessing implements JobProcessingAPI {
 
     public JobProcessingImplementation(ComputeWorkerAPI computeWorker, DataStorageAPI storage) {
-        this.computeWorker = computeWorker;
-        this.storage = storage;
+        super(computeWorker, storage);
     }
 
     /**
-     submits a job for processing, which involves reading input data, computing prime factors, and writing output data.
-     validates that the job, input, and output configurations are non-null
-     catches all checked and runtime exceptions across the process boundary and returns an empty job response for invalid inputs
+     * Submits a job for single-threaded processing, reading input data, computing prime factors,
+     * and writing output data. Validates that job, input, and output configurations are non-null
+     * and catches all exceptions across the network boundary.
      */
     @Override
     public JobResponse submitJob(SubmitJob job) {
         try {
-            if (job == null) {
+            if (!isValidJob(job)) {
                 return new JobResponse() {};
             }
 
-            InputConfig inputConfig = job.getInput();
-            OutputConfig outputConfig = job.getOutput();
-
-            if (inputConfig == null || outputConfig == null) {
-                return new JobResponse() {};
-            }
-
-            InputData inputData = storage.readInput(inputConfig);
+            InputData inputData = readJobInput(job.getInput());
 
             if (inputData != null && inputData.getNumbers() != null && !inputData.getNumbers().isEmpty()) {
                 List<String> results = new ArrayList<>();
 
                 for (int num : inputData.getNumbers()) {
-                    ComputeRequest req = () -> num;
-                    ComputeResponse res = computeWorker.computeFactors(req);
-
-                    if (res != null && res.getFactors() != null) {
-                        String factorsJoined = res.getFactors().stream()
-                                .map(String::valueOf)
-                                .collect(Collectors.joining(" "));
-                        results.add(num + ": " + factorsJoined);
+                    String formatted = computeSingleResult(num);
+                    if (formatted != null) {
+                        results.add(formatted);
                     }
                 }
 
-                OutputData outputData = () -> results;
-                storage.writeOutput(outputConfig, outputData);
+                writeJobOutput(job.getOutput(), results);
             }
 
             return new JobResponse() {};
