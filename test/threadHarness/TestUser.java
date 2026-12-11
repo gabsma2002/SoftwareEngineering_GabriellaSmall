@@ -1,4 +1,4 @@
-package threadHarness;
+package threadharness;
 
 import java.io.File;
 
@@ -12,7 +12,6 @@ import project.api.processapi.OutputConfig;
 
 public class TestUser {
 
-    // TODO 3: Updated to your @NetworkAPI interface
     private final JobProcessingAPI coordinator;
 
     public TestUser(JobProcessingAPI coordinator) {
@@ -23,7 +22,6 @@ public class TestUser {
         char delimiter = ';';
         String inputPath = "test" + File.separatorChar + "testInputFile.test";
 
-        // TODO 4: Submit the compute job using FileInputConfig and FileOutputConfig
         InputConfig inputConfig = new FileInputConfig(inputPath);
         OutputConfig outputConfig = new FileOutputConfig(outputPath);
 
