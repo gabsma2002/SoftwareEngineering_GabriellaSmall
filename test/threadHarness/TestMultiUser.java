@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import project.api.conceptualapi.ComputeWorkerImplementation;
 import project.api.networkapi.JobProcessingAPI;
 import project.api.networkapi.JobProcessingImplementation;
+import project.api.networkapi.MultiThreadedJobProcessingImplementation;
 import project.api.processapi.DataStorageImplementation;
 
 public class TestMultiUser {
@@ -25,8 +26,8 @@ public class TestMultiUser {
 
     @BeforeEach
     public void initializeComputeEngine() {
-        // TODO 2: Instantiate your @NetworkAPI implementation
-        coordinator = new JobProcessingImplementation(
+        // TODO 2: Use the multi-threaded @NetworkAPI implementation
+        coordinator = new MultiThreadedJobProcessingImplementation(
                 new ComputeWorkerImplementation(),
                 new DataStorageImplementation()
         );
