@@ -7,6 +7,11 @@ public interface Delimiter {
 
     static Delimiter of(String value) {
         String safe = (value == null || value.isEmpty()) ? "," : value;
-        return () -> safe;
+        return new Delimiter() {
+            @Override
+            public String getValue() {
+                return safe;
+            }
+        };
     }
 }
