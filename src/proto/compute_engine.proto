@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package project.grpc.network;
+
+option java_multiple_files = true;
+option java_package = "project.grpc.network";
+option java_outer_classname = "ComputeEngineProto";
+
+service ComputeEngineService {
+  rpc SubmitJob (JobSubmissionRequest) returns (JobSubmissionResponse);
+}
+
+message JobSubmissionRequest {
+  oneof input_source {
+    string input_file_path = 1;
+    NumberList inline_numbers = 2;
+  }
+  string output_file_path = 3;
+  string delimiter = 4;
+}
+
+message NumberList {
+  repeated int32 numbers = 1;
+}
+
+message JobSubmissionResponse {
+  bool success = 1;
+  string message = 2;
+  repeated string results = 3;
+}

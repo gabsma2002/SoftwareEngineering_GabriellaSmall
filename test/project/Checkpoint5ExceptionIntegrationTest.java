@@ -51,6 +51,7 @@ public class Checkpoint5ExceptionIntegrationTest {
 
         JobResponse response = Assertions.assertDoesNotThrow(() -> jobProcessing.submitJob(request));
         Assertions.assertNotNull(response);
+        Assertions.assertFalse(response.isSuccess());
     }
 
     @Test
@@ -84,5 +85,6 @@ public class Checkpoint5ExceptionIntegrationTest {
 
         JobResponse response = Assertions.assertDoesNotThrow(() -> jobProcessing.submitJob(request));
         Assertions.assertNotNull(response);
+        Assertions.assertFalse(response.isSuccess());
     }
 }

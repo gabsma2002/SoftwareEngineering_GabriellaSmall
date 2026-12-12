@@ -7,18 +7,19 @@ import java.util.List;
 
 public class DataStorageImplementation implements DataStorageAPI {
 
-    /* reads integers from the input source
-    validates that input is non-null with a non-blank file path
-    catches all checked and runtime exceptions across the process boundary and returns
-    an empty inputdata for invalid inputs */
-   @Override
+    @Override
     public InputData readInput(InputConfig input) {
         try {
-            if (!(input instanceof FileInputConfig)) {
+            if (input instanceof InlineInputConfig inlineConfig) {
+                List<Integer> nums = inlineConfig.getNumbers();
+                return () -> nums;
+            }
+
+            if (!(input instanceof FileInputConfig fileConfig)) {
                 return () -> List.of();
             }
 
-            String filePath = ((FileInputConfig) input).getFilePath();
+            String filePath = fileConfig.getFilePath();
             if (filePath == null || filePath.isBlank()) {
                 return () -> List.of();
             }
@@ -30,19 +31,13 @@ public class DataStorageImplementation implements DataStorageAPI {
         }
     }
 
-
-    /* writes the output data to the specified destination
-    validates that the destination is a FileOutputConfig and that the data is non-null with non-null results
-    catches all checked and runtime exceptions across the process boundary and returns without writing for invalid inputs
-    */
-
     @Override
     public void writeOutput(OutputConfig destination, OutputData data) {
-        if (!(destination instanceof FileOutputConfig) || data == null || data.getResults() == null) {
+        if (!(destination instanceof FileOutputConfig fileOut) || data == null || data.getResults() == null) {
             return;
         }
 
-        String filePath = ((FileOutputConfig) destination).getFilePath();
+        String filePath = fileOut.getFilePath();
         if (filePath == null || filePath.isBlank()) {
             return;
         }
@@ -52,10 +47,10 @@ public class DataStorageImplementation implements DataStorageAPI {
             if (outputPath.getParent() != null) {
                 Files.createDirectories(outputPath.getParent());
             }
-            String singleLineOutput = String.join(",", data.getResults());
-            Files.writeString(outputPath, singleLineOutput);
+            String joinedOutput = String.join(fileOut.getDelimiter(), data.getResults());
+            Files.writeString(outputPath, joinedOutput);
         } catch (Exception e) {
-            // prevent checked ioexception and runtime exceptions from crossing the process boundary
+            // Prevent checked IOException and runtime exceptions from crossing the process boundary
         }
     }
 

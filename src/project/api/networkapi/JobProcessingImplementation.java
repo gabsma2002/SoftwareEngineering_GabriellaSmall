@@ -13,36 +13,30 @@ public class JobProcessingImplementation extends AbstractJobProcessing implement
         super(computeWorker, storage);
     }
 
-    /**
-     * Submits a job for single-threaded processing, reading input data, computing prime factors,
-     * and writing output data. Validates that job, input, and output configurations are non-null
-     * and catches all exceptions across the network boundary.
-     */
     @Override
     public JobResponse submitJob(SubmitJob job) {
         try {
             if (!isValidJob(job)) {
-                return new JobResponse() {};
+                return JobResponse.failure("Invalid job configuration: job, input, or output is null.");
             }
 
             InputData inputData = readJobInput(job.getInput());
-
-            if (inputData != null && inputData.getNumbers() != null && !inputData.getNumbers().isEmpty()) {
-                List<String> results = new ArrayList<>();
-
-                for (int num : inputData.getNumbers()) {
-                    String formatted = computeSingleResult(num);
-                    if (formatted != null) {
-                        results.add(formatted);
-                    }
-                }
-
-                writeJobOutput(job.getOutput(), results);
+            if (inputData == null || inputData.getNumbers() == null || inputData.getNumbers().isEmpty()) {
+                return JobResponse.failure("No valid integers found in input.");
             }
 
-            return new JobResponse() {};
+            List<String> results = new ArrayList<>();
+            for (int num : inputData.getNumbers()) {
+                String formatted = computeSingleResult(num);
+                if (formatted != null) {
+                    results.add(formatted);
+                }
+            }
+
+            writeJobOutput(job.getOutput(), results);
+            return JobResponse.success("Job completed successfully.");
         } catch (Exception e) {
-            return new JobResponse() {};
+            return JobResponse.failure("Job failed: " + e.getMessage());
         }
     }
 }
