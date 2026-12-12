@@ -1,47 +1,77 @@
-apply plugin: 'java'
-apply plugin: 'eclipse'
+plugins {
+    id 'java'
+    id 'eclipse'
+    id 'com.google.protobuf' version '0.9.4'
+}
 
-eclipse.project.name = 'SWEGabriella' 
+eclipse.project.name = 'SWEGabriella'
 
 java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(17)
-	}
-
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
 }
+
 sourceSets {
-	main {
-	  java {
-		srcDirs = ['src']
-	  }
-	}
-	test {
-	  java {
-	     srcDirs = ['test']
-	  }
-	 }
+    main {
+        java {
+            srcDirs = ['src']
+        }
+        proto {
+            srcDirs = ['src/proto']
+        }
+    }
+    test {
+        java {
+            srcDirs = ['test']
+        }
+    }
 }
 
 repositories {
     mavenCentral()
 }
 
+def grpcVersion = '1.68.1'
+def protobufVersion = '3.25.5'
+
 dependencies {
     testImplementation('org.junit.jupiter:junit-jupiter:5.10.2')
-	testImplementation("org.junit.platform:junit-platform-launcher:1.10.2")
-	testRuntimeOnly('org.junit.jupiter:junit-jupiter-engine:5.10.2')
-	testImplementation('org.mockito:mockito-core:5.10.0')
-	implementation('com.google.code.gson:gson:2.13.1')
-	implementation('fr.inria.gforge.spoon:spoon-core:10.4.0')
-	testImplementation('fr.inria.gforge.spoon:spoon-core:10.4.0')
+    testImplementation("org.junit.platform:junit-platform-launcher:1.10.2")
+    testRuntimeOnly('org.junit.jupiter:junit-jupiter-engine:5.10.2')
+    testImplementation('org.mockito:mockito-core:5.10.0')
 
+    implementation('com.google.code.gson:gson:2.13.1')
+    implementation('fr.inria.gforge.spoon:spoon-core:10.4.0')
+    testImplementation('fr.inria.gforge.spoon:spoon-core:10.4.0')
+
+    implementation("io.grpc:grpc-netty-shaded:${grpcVersion}")
+    implementation("io.grpc:grpc-protobuf:${grpcVersion}")
+    implementation("io.grpc:grpc-stub:${grpcVersion}")
+    implementation("com.google.protobuf:protobuf-java:${protobufVersion}")
+    compileOnly('org.apache.tomcat:annotations-api:6.0.53')
+}
+
+protobuf {
+    protoc {
+        artifact = "com.google.protobuf:protoc:${protobufVersion}"
+    }
+    plugins {
+        grpc {
+            artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}"
+        }
+    }
+    generateProtoTasks {
+        all()*.plugins {
+            grpc {}
+        }
+    }
 }
 
 test {
     useJUnitPlatform()
 
-	filter { 
-		excludeTestsMatching "*Checkpoint1*"
-	}
-
+    filter {
+        excludeTestsMatching "*Checkpoint1*"
+    }
 }
