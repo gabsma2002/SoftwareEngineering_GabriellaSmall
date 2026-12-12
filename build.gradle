@@ -81,3 +81,25 @@ test {
         excludeTestsMatching "*Checkpoint1*"
     }
 }
+
+tasks.register('runDataStorage', JavaExec) {
+    group = 'application'
+    description = 'Starts the DataStorage gRPC server on port 50052'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'project.grpc.DataStorageServer'
+}
+
+tasks.register('runComputeServer', JavaExec) {
+    group = 'application'
+    description = 'Starts the ComputeEngine gRPC server on port 50051'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'project.grpc.ComputeEngineServer'
+}
+
+tasks.register('runClient', JavaExec) {
+    group = 'application'
+    description = 'Starts the interactive ComputeEngine gRPC client'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'project.grpc.ComputeEngineClient'
+    standardInput = System.in
+}

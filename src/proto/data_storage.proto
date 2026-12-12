@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package project.grpc.process;
+
+option java_multiple_files = true;
+option java_package = "project.grpc.process";
+option java_outer_classname = "DataStorageProto";
+
+service DataStorageService {
+  rpc ReadInput (ReadInputRequest) returns (ReadInputResponse);
+  rpc WriteOutput (WriteOutputRequest) returns (WriteOutputResponse);
+}
+
+message ReadInputRequest {
+  oneof source {
+    string file_path = 1;
+    InlineNumbers inline_numbers = 2;
+  }
+}
+
+message InlineNumbers {
+  repeated int32 numbers = 1;
+}
+
+message ReadInputResponse {
+  repeated int32 numbers = 1;
+  bool success = 2;
+}
+
+message WriteOutputRequest {
+  string file_path = 1;
+  repeated string results = 2;
+  string delimiter = 3;
+}
+
+message WriteOutputResponse {
+  bool success = 1;
+}
